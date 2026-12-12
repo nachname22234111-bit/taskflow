@@ -1,4 +1,4 @@
-# Локальная версия API
+# Учебная версия API: CRUD задач
 from pathlib import Path
 
 from flask import Flask, jsonify, request
