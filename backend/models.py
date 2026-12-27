@@ -46,7 +46,6 @@ class Comment(db.Model):
     )
 
 
-
 class User(db.Model):
     __tablename__ = "user"
 
