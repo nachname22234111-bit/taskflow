@@ -1,86 +1,81 @@
 # TaskFlow
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
+[![CI](https://github.com/nachname22234111-bit/taskflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nachname22234111-bit/taskflow/actions/workflows/ci.yml)
 
-TaskFlow — учебный REST API менеджера задач. Проект предусматривает пользователей, проекты, задачи и комментарии; схема данных разработана в предыдущей лабораторной работе.
+## О проекте
 
-## Статус
+TaskFlow — учебный сервис для управления проектами и задачами. Серверная часть написана на Python с использованием Flask, данные хранятся в SQLite.
 
-Комплект содержит документацию и самостоятельный пример Python. По ЛР № 5 добавлен пустой каркас backend/app.py и другие файлы backend/, но работающий HTTP-сервер пока не реализован. Инструкции запуска относятся к будущей реализации и требуют проверки на её исходном коде.
+## Возможности
 
-## Стек
+- Создание, просмотр, изменение и удаление задач.
+- Создание проектов и просмотр их задач.
+- Добавление и просмотр комментариев к задачам.
+- Регистрация и проверка пароля при входе (хеширование bcrypt).
+- JSON-ответы об ошибках и локальный журнал `app.log`.
 
-| Технология | Назначение |
-|---|---|
-| Python 3.10+ | Язык реализации |
-| Flask | HTTP API |
-| SQLAlchemy | Работа с моделями данных |
-| SQLite | Реляционная база данных |
+В текущей учебной версии вход проверяет учётные данные, но не выдаёт токен и не ограничивает доступ к маршрутам задач.
 
-## Установка и запуск сервера
+## Установка
 
-1. Получите исходный код реализации TaskFlow и откройте его папку в терминале. Убедитесь, что в ней есть app.py. Ссылка на репозиторий пока не опубликована.
-2. Создайте виртуальное окружение:
+Требуется Python 3.11 и Git. Выполните в терминале:
 
 ```bash
-python -m venv .venv
+git clone https://github.com/nachname22234111-bit/taskflow.git
+cd taskflow
+git switch main
+python -m venv venv
 ```
 
-3. Активируйте окружение в Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Для Linux/macOS: `source .venv/bin/activate`.
-
-4. Установите базовые библиотеки:
+Windows (Git Bash или UCRT64):
 
 ```bash
-python -m pip install Flask SQLAlchemy
+source venv/Scripts/activate
+python -m pip install -r requirements.txt
 ```
 
-Если реализация содержит requirements.txt, используйте `python -m pip install -r requirements.txt`: этот файл должен фиксировать все зависимости, включая библиотеку авторизации.
-
-5. Выполните предусмотренную реализацией настройку SQLite и секретов авторизации. Команда инициализации БД зависит от кода и здесь не предполагается.
-6. Запустите сервер разработки:
+Linux / macOS:
 
 ```bash
-python app.py
+source venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Ожидаемый адрес локальной реализации: http://127.0.0.1:5000. Его необходимо сверить с настройками приложения. Сервер разработки не предназначен для публичного размещения.
+В Windows PowerShell можно использовать `venv\Scripts\python.exe` вместо `python` без активации окружения.
 
-## Структура комплекта
+## Запуск
 
-```text
-taskflow/
-    README.md
-    CHANGELOG.md
-    API.md
-    example.py
+Из корневой папки проекта:
+
+```bash
+python backend/app.py
 ```
 
-Создан каркас backend/app.py, backend/models.py, backend/routes.py, backend/config.py, но рабочий Flask API пока не реализован. Наличие пустого файла app.py не подтверждает готовность сервера.
+Для наполнения пустой базы учебными задачами (по желанию, до запуска сервера):
+
+```bash
+python backend/seed.py
+```
+
+Сервер при обычном запуске доступен по адресу `http://127.0.0.1:5001`. При первом запуске создаётся локальная база `instance/taskflow.db`. Для проверки откройте `http://127.0.0.1:5001/tasks` в браузере или Postman. Ожидается JSON со списком задач. Завершение сервера — Ctrl+C.
 
 ## API
 
-Контракт запросов и ответов: [API.md](API.md). История учебных версий: [CHANGELOG.md](CHANGELOG.md). URL согласованы без префикса /api.
+- [Справочник маршрутов](docs/API.md)
+- [Документация проекта](docs/index.md)
 
-## Пример Python
+GitHub Pages предназначен для просмотра документации, а не для запуска Flask или базы SQLite.
+
+## CI
+
+[GitHub Actions](https://github.com/nachname22234111-bit/taskflow/actions) автоматически устанавливает зависимости и проверяет синтаксис и стиль Python при push и pull request.
+
+Локальные проверки:
 
 ```bash
-python example.py
+python -m pip install flake8
+python -m compileall backend
+python -m flake8 backend --max-line-length=120
 ```
 
-Пример не требует Flask или сервера: функция фильтрует список задач в памяти.
-
-## Лицензия
-
-Для учебного проекта выбрана лицензия [MIT](https://opensource.org/license/mit). Перед публикацией исходного кода следует добавить файл LICENSE с полным текстом лицензии и данными правообладателя.
-
-
-## Лабораторные № 5 и 6
-
-Добавлены каталоги `backend`, `frontend`, `docs`, `tests`, скрипт `setup.sh`, правила `.gitignore` и локальный Git-репозиторий. Настройка Python окружения: `bash setup.sh`. Для первой публикации на GitHub нужно создать пустой удалённый репозиторий и вручную выполнить `git remote add origin <HTTPS-адрес>` и push.
+Журнал, локальные базы и виртуальное окружение не должны попадать в Git.
