@@ -1,16 +1,44 @@
+import logging
 from pathlib import Path
 
 from flask import Flask, jsonify, request
 from sqlalchemy import event
 from sqlalchemy.exc import IntegrityError
 from models import Comment, Project, Task, db
+from auth import auth_bp, bcrypt
 
-app = Flask(__name__)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[
+        logging.FileHandler(PROJECT_ROOT / "app.log", encoding="utf-8"),
+        logging.StreamHandler(),
+    ],
+)
+
+app = Flask(__name__, instance_path=str(PROJECT_ROOT / "instance"))
+app.logger.info("TaskFlow started")
 app.json.ensure_ascii = False
 app.json.compact = False
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///taskflow.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"hide_parameters": True}
 db.init_app(app)
+bcrypt.init_app(app)
+app.register_blueprint(auth_bp)
+
+
+@app.errorhandler(404)
+def not_found(error):
+    return jsonify({"error": "not found"}), 404
+
+
+@app.errorhandler(500)
+def server_error(error):
+    app.logger.error("Unhandled server error")
+    return jsonify({"error": "internal server error"}), 500
 
 
 def enable_foreign_keys(connection, connection_record):
